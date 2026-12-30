@@ -3,7 +3,8 @@
 Simulador de bateria para navegador, em HTML, CSS e JavaScript puros, com amostras reais e Web Audio API. Sem servidor, conta ou serviço externo.
 
 ## Como abrir
-- **Mais simples:** abra `dist/bateria-virtual.html` com dois cliques. É um arquivo só e funciona sem internet.
+- **Baixado do GitHub:** em *Code > Download ZIP*, extraia a pasta e abra `index.html` com dois cliques. Funciona sem internet.
+- **Arquivo único:** `dist/bateria-virtual.html` reúne tudo em um arquivo só. Ele não fica no repositório; para gerar, rode `node tools/build_single.mjs`.
 - **Versão modular:** abra `index.html` (também funciona direto do disco).
 - **Hospedado em http(s):** na primeira visita o service worker guarda tudo; depois funciona offline e pode ser instalado.
 
