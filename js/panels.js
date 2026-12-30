@@ -102,7 +102,7 @@
   const keyChip = (code, rm) => el('span', { class: 'key' }, BV.keyName(code), el('button', { 'aria-label': 'Remover tecla ' + BV.keyName(code), onclick: rm, text: '×' }));
   function bind(p, code) {
     const other = st().pieces.find(q => q !== p && q.keys.includes(code)); if (other) { other.keys = other.keys.filter(k => k !== code); BV.toast(`${BV.keyName(code)} saiu de “${other.label}” e agora toca “${p.label}”.`); }
-    for (const k of ['accentKeys', 'ghostKeys', 'chokeKeys']) if (st()[k].includes(code)) { BV.set({ [k]: st()[k].filter(x => x !== code) }); BV.toast(`${BV.keyName(code)} deixou de ${k === 'chokeKeys' ? 'abafar os pratos' : 'controlar a força'} e agora toca “${p.label}”.`); }
+    for (const k in BV.MODS) if (st()[k].includes(code)) { BV.set({ [k]: st()[k].filter(x => x !== code) }); BV.toast(`${BV.keyName(code)} deixou de ${BV.MODS[k]} e agora toca “${p.label}”.`); }
     if (!p.keys.includes(code)) p.keys.push(code); BV.changed('pieces'); BV.stage.build(); BV.panels.refresh();
   }
   V.pecas = () => {
@@ -155,7 +155,8 @@
   /* ================= AJUSTES ================= */
   const sw = (id, label, key, note) => el('div', { class: 'set' }, el('label', { for: id, text: label }), el('input', { type: 'checkbox', class: 'sw', id, checked: !!st()[key], onchange: e => BV.set({ [key]: e.target.checked }) }), note ? el('p', { class: 'note', text: note }) : null);
   V.ajustes = () => {
-    const off = el('output', { class: 'note', text: st().offset + ' ms' }), mod = (key, label) => { const h = el('div', { class: 'keys' }); h.append(...st()[key].map(k => keyChip(k, () => { BV.set({ [key]: st()[key].filter(x => x !== k) }); BV.panels.refresh(); })), btn('+ tecla', () => capture(h, c => { const o = st().pieces.find(p => p.keys.includes(c)); if (o) return BV.toast(`${BV.keyName(c)} já toca “${o.label}”.`); if (['accentKeys', 'ghostKeys', 'chokeKeys'].some(k => k !== key && st()[k].includes(c))) return BV.toast(`${BV.keyName(c)} já tem outra função aqui em Ajustes.`); if (!st()[key].includes(c)) BV.set({ [key]: [...st()[key], c] }); BV.panels.refresh(); }), 'sm')); return el('div', { class: 'set' }, el('span', { text: label }), h); };
+    const secs = v => String(v).replace('.', ',') + ' s', swo = el('output', { class: 'note', text: secs(st().swellSec) });
+    const off = el('output', { class: 'note', text: st().offset + ' ms' }), mod = (key, label) => { const h = el('div', { class: 'keys' }); h.append(...st()[key].map(k => keyChip(k, () => { BV.set({ [key]: st()[key].filter(x => x !== k) }); BV.panels.refresh(); })), btn('+ tecla', () => capture(h, c => { const o = st().pieces.find(p => p.keys.includes(c)); if (o) return BV.toast(`${BV.keyName(c)} já toca “${o.label}”.`); if (Object.keys(BV.MODS).some(k => k !== key && st()[k].includes(c))) return BV.toast(`${BV.keyName(c)} já tem outra função aqui em Ajustes.`); if (!st()[key].includes(c)) BV.set({ [key]: [...st()[key], c] }); BV.panels.refresh(); }), 'sm')); return el('div', { class: 'set' }, el('span', { text: label }), h); };
     const ms = BV.engine.latency(), m = BV.midi.inputs;
     return [el('h3', { text: 'Som' }),
       el('div', { class: 'set' }, el('label', { for: 'room', text: 'Ambiência da sala' }), BV.range({ id: 'room', min: 0, max: .6, step: .01, value: BV.roomValue() }, v => BV.set({ room: v }))),
@@ -163,7 +164,8 @@
       el('h3', { text: 'Metrônomo' }), el('div', { class: 'set' }, el('label', { for: 'mvol2', text: 'Volume do clique' }), BV.range({ id: 'mvol2', min: 0, max: 1, step: .01, value: st().metVol }, v => BV.set({ metVol: v }))),
       el('div', { class: 'set' }, el('label', { for: 'sub2', text: 'Subdivisão' }), el('select', { id: 'sub2', disabled: st().meter === '6/8', onchange: e => BV.set({ sub: +e.target.value }) }, ...[['1', 'Tempos'], ['2', 'Colcheias'], ['3', 'Tercinas'], ['4', 'Semicolcheias']].map(([v, t]) => el('option', { value: v, selected: +v === st().sub, text: t })))),
       el('h3', { text: 'Força do toque' }), mod('accentKeys', 'Segurar para tocar forte'), mod('ghostKeys', 'Segurar para tocar leve'),
-      el('h3', { text: 'Técnica' }), mod('chokeKeys', 'Abafar os pratos'),
+      el('h3', { text: 'Técnica' }), mod('chokeKeys', 'Abafar os pratos'), mod('swellKeys', 'Segurar para crescendo no crash'), mod('swellRideKeys', 'Segurar para crescendo na condução'),
+      el('div', { class: 'set' }, el('label', { for: 'swsec', text: 'Tempo do crescendo até o máximo' }), el('div', { class: 'row', style: 'margin:0' }, BV.range({ id: 'swsec', min: 1.5, max: 10, step: .5, value: st().swellSec }, v => { BV.set({ swellSec: v }); swo.textContent = secs(v); }), swo), el('p', { class: 'note', text: 'Segure a tecla: o rulo começa bem leve e cresce. Solte para deixar o prato soar, ou use o abafar para cortar.' })),
       sw('byp', 'Força conforme o ponto do clique', 'byPosition', 'Tambores: mais forte no centro. Pratos: mais forte na borda. O botão direito sempre toca leve.'),
       sw('zon', 'Aro da caixa e cúpula da condução', 'zones', 'Clicar na borda da caixa toca o aro; no centro da condução, a cúpula.'),
       el('h3', { text: 'Exibição' }), sw('shk', 'Mostrar teclas no palco', 'showKeys'),

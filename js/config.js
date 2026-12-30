@@ -91,9 +91,11 @@
   const ORDER = ['kick', 'kick2', 'snare', 'sidestick', 'rimshot', 'hhc', 'hho', 'hhp', 'tom1', 'tom2', 'tom3', 'floor', 'crash1', 'crash2', 'crash3', 'ride', 'bell', 'splash', 'china'];
   BV.sorted = list => { const k = p => { const i = ORDER.indexOf(p.src.split(':')[1]); return i < 0 ? 99 : i; }; return [...list].sort((a, b) => k(a) - k(b)); };
 
+  /** Teclas com função própria, fora das peças. */
+  BV.MODS = { accentKeys: 'controlar a força', ghostKeys: 'controlar a força', chokeKeys: 'abafar os pratos', swellKeys: 'fazer o crescendo', swellRideKeys: 'fazer o crescendo' };
   BV.INTENSITY = { leve: .36, medio: .68, forte: 1 };
   BV.DEFAULTS = { v: 1, kit: 'classico', bpm: 90, meter: '4/4', sub: 1, metVol: .6, master: .85, intensity: 'medio', byPosition: true, zones: true, showKeys: true,
-    accentKeys: ['ShiftLeft', 'ShiftRight'], ghostKeys: ['Comma'], chokeKeys: ['Space'], drumVol: 1, keysV: BV.KEYS_V, layoutV: BV.LAYOUT_V, groups: Object.fromEntries(Object.keys(BV.GROUPS).map(k => [k, 1])), musicVol: .75, musicCount: false, takeMusic: true, songs: {}, offset: 0, room: null, dockTab: 'praticar', dockOpen: false };
+    accentKeys: ['ShiftLeft', 'ShiftRight'], ghostKeys: ['Comma'], chokeKeys: ['Space'], swellKeys: ['Enter'], swellRideKeys: ['Backspace'], swellSec: 4, drumVol: 1, keysV: BV.KEYS_V, layoutV: BV.LAYOUT_V, groups: Object.fromEntries(Object.keys(BV.GROUPS).map(k => [k, 1])), musicVol: .75, musicCount: false, takeMusic: true, songs: {}, offset: 0, room: null, dockTab: 'praticar', dockOpen: false };
 
   /** Peça de som de uma instância para o kit ativo: "kit:snare" -> {pack:'rock', piece:'snare'} */
   BV.resolve = (src, kit) => { const [a, b] = src.split(':'); return { pack: a === 'kit' ? kit : a, piece: b }; };

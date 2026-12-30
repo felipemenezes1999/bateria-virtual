@@ -31,11 +31,11 @@
   };
   /* junto com o guia ou a música, vale o instante em que o usuário ouviu o ritmo; senão a latência de saída viraria atraso na gravação */
   function at(h) { const m = BV.music.segment(), ear = h.origin === 'user' && ((R.withGuide && BV.practice.on && BV.practice.mode !== 'passo') || (m && m.at <= h.heard)), t = acc + (ear ? h.heard - BV.state.offset / 1000 : h.played.start) - t0; return !ear && t < -.005 ? null : +Math.max(0, t).toFixed(4); }
-  BV.on('choke', h => { if (R.state !== 'rec' || h.origin !== 'user') return; const t = at(h); if (t != null) ev.push({ t, id: 'choke', pack: BV.state.kit, piece: 'choke', v: 0 }); });
+  BV.on('choke', h => { if (R.state !== 'rec' || h.origin !== 'user') return; const t = at(h); if (t != null) ev = ev.filter(e => !(e.r && e.t > t)); if (t != null) ev.push({ t, id: 'choke', pack: BV.state.kit, piece: 'choke', v: 0 }); });
   BV.on('hit', h => {
     if (R.state !== 'rec' || h.origin === 'play' || (h.origin === 'guide' && !R.withGuide) || !h.played) return;
     const t = at(h); if (t == null) return;
-    ev.push({ t, id: h.id, pack: h.pack, piece: h.piece, v: +h.v.toFixed(3), pick: h.played.pick, ...(h.played.det ? { d: h.played.det } : {}), ...(h.gain != null && h.gain !== 1 ? { g: h.gain } : {}) });
+    ev.push({ t, id: h.id, pack: h.pack, piece: h.piece, v: +h.v.toFixed(3), pick: h.played.pick, ...(h.played.det ? { d: h.played.det } : {}), ...(h.gain != null && h.gain !== 1 ? { g: h.gain } : {}), ...(h.roll ? { r: 1 } : {}) });
   });
 
   /* reproduzir */
@@ -51,7 +51,7 @@
     const take = R.cur; for (; idx < take.ev.length && playT0 + take.ev[idx].t < until; idx++) {
       const e = take.ev[idx], when = playT0 + e.t; if (e.piece === 'choke') { BV.choke({ origin: 'play', when, delay: (when - now() + (BV.engine.ctx.outputLatency || 0)) * 1000 }); continue; }
       const inst = BV.state.pieces.find(p => p.id === e.id) || { id: e.id, src: e.pack + ':' + e.piece, x: 800, pan: 0, tune: 0 };
-      BV.hit(inst, e.v, { origin: 'play', when, pack: e.pack, piece: e.piece, pick: e.pick, det: e.d || 0, gain: e.g, delay: (when - now() + (BV.engine.ctx.outputLatency || 0)) * 1000 });
+      BV.hit(inst, e.v, { origin: 'play', when, pack: e.pack, piece: e.piece, pick: e.pick, det: e.d || 0, gain: e.g, roll: !!e.r, delay: (when - now() + (BV.engine.ctx.outputLatency || 0)) * 1000 });
     }
     if (BV.engine.heardTime(0) - playT0 >= take.dur) { BV.clock.remove(run); R.state = 'idle'; R.pos = 0; change(); }
   }

@@ -227,12 +227,16 @@
   E.REHIT = .2;
   function rehit(set, id, kind, v, when) {
     if (kind === 'kick' || kind === 'floor') return 0; let last = null; const old = [];
-    for (const x of set) if (x.id === id && x.start <= when && x.end > when) { old.push(x); if (!last || x.start > last.start) last = x; }
+    for (const x of set) if (x.id === id && !x.roll && x.start <= when && x.end > when) { old.push(x); if (!last || x.start > last.start) last = x; }
     if (!last || when - last.start > E.REHIT || when - last.start < .012 || v < last.v * .6) return 0;   // toque leve depois de um forte: o forte continua soando
     for (const x of old) if (!x.dying) { if (isCym(kind)) { x.lvl *= .3; x.g.gain.cancelScheduledValues(when); x.g.gain.setTargetAtTime(x.lvl, when, .002); } else fade(x, when, .003); }
     return .005;
   }
   const accent = (x, at) => { const g = x.g.gain; g.setValueAtTime(x.lvl * 1.4, at); g.setTargetAtTime(x.lvl, at + .01, .012); };
+
+  /* Toque de rulo: ombro da baqueta na borda. Entra sem ataque seco (mais suave quanto mais leve) e soma com os anteriores em vez de cortá-los. */
+  const ROLL = .5, ROLL_MAX = 14;
+  function shoulder(x, v, when) { const g = x.g.gain; x.roll = true; x.lvl *= ROLL; g.setValueAtTime(0, when); g.linearRampToValueAtTime(x.lvl, when + .006 + .04 * (1 - v)); }
 
   /** Toca uma peça. o: {when, pick (índice da gravação), vel}. det: microafinação de uma gravação feita antes. */
   E.play = (piece, v, pack, strip, o = {}) => {
@@ -240,10 +244,10 @@
     const c = E.ctx, now = c.currentTime, when = Math.max(o.when || 0, now), s = (o.pick != null && l.list[o.pick]) || choose(l, v);
     // só uma tomada serve para esta força: varia a afinação em até 0,4% para golpes seguidos não soarem idênticos
     const det = o.det ?? (o.pick == null && s.alone && pack !== 'eletronico' ? +((Math.random() - .5) * .14).toFixed(3) : 0);
-    const def = BV.PIECES[piece] || {}, id = o.id || piece, late = rehit(E.voices, id, def.kind, v, when), voice = spawn(c, strip, s, v, when + late, (o.tune || 0) + det, darkOf(l, def));
+    const def = BV.PIECES[piece] || {}, id = o.id || piece, late = o.roll ? 0 : rehit(E.voices, id, def.kind, v, when), voice = spawn(c, strip, s, v, when + late, (o.tune || 0) + det, darkOf(l, def));
     voice.group = def.group; voice.cym = isCym(def.kind); voice.choke = def.choke; voice.id = id; voice.tag = o.tag; voice.v = v; voice.start = when;
     if (o.gain != null) voice.g.gain.value *= o.gain;
-    voice.lvl = voice.g.gain.value; if (late) accent(voice, when + late);
+    voice.lvl = voice.g.gain.value; if (late) accent(voice, when + late); if (o.roll) shoulder(voice, v, when);
     if (def.choke) chokeGroup(E.voices, def.choke, when);
     if (def.group) {                                         // o guia pode já ter agendado o chimbal que vai abafar este
       let n = null; for (const x of E.voices) if (x.choke === def.group && !x.dying && x.start > when && (!n || x.start < n.start)) n = x;
@@ -251,7 +255,7 @@
     }
     // golpes repetidos na mesma peça: a ressonância anterior cede, como na pele/prato real
     const same = [...E.voices].filter(x => x.id === voice.id && !x.dying && x.start <= when);
-    const cym = isCym(def.kind), max = cym ? 4 : 2;
+    const cym = isCym(def.kind), max = same.some(x => x.roll) ? ROLL_MAX : cym ? 4 : 2;
     if (same.length >= max) same.sort((a, b) => a.start - b.start).slice(0, same.length - max + 1).forEach(x => fade(x, when, cym ? .12 : .035));
     E.voices.add(voice); voice.src.onended = () => { E.voices.delete(voice); voice.g.disconnect(); };
     return { pick: s.j, key: l.key, start: when, layer: s.n, det };
@@ -266,7 +270,8 @@
   const CHOKE = .028;
   function chokeCym(set, when, tag) { const ids = new Set(); for (const x of set) if (x.cym && (tag == null || x.tag === tag) && x.start <= when && x.end > when && (!x.dying || x.at > when || x.stop > when + CHOKE * 7)) { fade(x, when, CHOKE); ids.add(x.id); } return ids; }
   /** Abafa os pratos de uma origem ('user' ou 'play'). Devolve o instante e as peças que pararam. */
-  E.choke = (tag, at = 0) => { const when = Math.max(at, E.ctx.currentTime); return { when, ids: chokeCym(E.voices, when, tag) }; };
+  E.choke = (tag, at = 0) => { const when = Math.max(at, E.ctx.currentTime); if (tag === 'user') for (const x of E.voices) if (x.roll && x.tag === tag && x.start > when) { try { x.src.stop(); } catch { /* ok */ } }   // toque do rulo já agendado
+    return { when, ids: chokeCym(E.voices, when, tag) }; };
   /** Para tudo de uma origem, por tag. */
   E.stop = ({ tag, id, tau = .03 } = {}) => {
     const t = E.ctx.currentTime;
@@ -298,10 +303,10 @@
     const add = ({ e, s, ch, l }) => {
       if (!s) return void chokeCym(set, e.t);
       const st = strips[e.id] = strips[e.id] || (() => { const x = makeStrip(g); x.inp.gain.value = ch.gain; x.pan.pan.value = ch.pan; return x; })();
-      const def = BV.PIECES[e.piece] || {}, late = rehit(set, e.id, def.kind, e.v, e.t), voice = spawn(ctx, st.inp, s, e.v, e.t + late, ch.tune + (e.d || 0), darkOf(l, def)); voice.group = def.group; voice.cym = isCym(def.kind); voice.id = e.id; if (e.g != null) voice.g.gain.value *= e.g;
-      voice.v = e.v; voice.start = e.t; voice.lvl = voice.g.gain.value; if (late) accent(voice, e.t + late);
+      const def = BV.PIECES[e.piece] || {}, late = e.r ? 0 : rehit(set, e.id, def.kind, e.v, e.t), voice = spawn(ctx, st.inp, s, e.v, e.t + late, ch.tune + (e.d || 0), darkOf(l, def)); voice.group = def.group; voice.cym = isCym(def.kind); voice.id = e.id; if (e.g != null) voice.g.gain.value *= e.g;
+      voice.v = e.v; voice.start = e.t; voice.lvl = voice.g.gain.value; if (late) accent(voice, e.t + late); if (e.r) shoulder(voice, e.v, e.t);
       if (def.choke) chokeGroup(set, def.choke, e.t);
-      const cym = isCym(def.kind), max = cym ? 4 : 2, same = [...set].filter(x => x.id === e.id && !x.dying && x.end > e.t);
+      const cym = isCym(def.kind), same = [...set].filter(x => x.id === e.id && !x.dying && x.end > e.t), max = same.some(x => x.roll) ? ROLL_MAX : cym ? 4 : 2;
       if (same.length >= max) same.slice(0, same.length - max + 1).forEach(x => fade(x, e.t, cym ? .12 : .035));
       set.add(voice);
     };

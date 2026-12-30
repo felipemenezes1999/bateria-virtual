@@ -26,7 +26,11 @@
 <main id="work">
   <section id="stage" aria-label="Bateria">
     <div id="hud" aria-live="polite"></div>
-    <button id="choke" title="Abafar os pratos">Abafar pratos</button>
+    <div id="tech" role="group" aria-label="Técnicas de prato">
+      <button data-sw="crash" title="Segure para crescer">Crescer crash</button>
+      <button data-sw="ride" title="Segure para crescer">Crescer condução</button>
+      <button id="choke" title="Abafar os pratos">Abafar pratos</button>
+    </div>
     <button id="editdone" class="btn on" hidden>Concluir posições</button>
   </section>
   <div id="kits" role="radiogroup" aria-label="Kit de bateria"></div>
@@ -83,6 +87,7 @@
 <script src="js/recorder.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/midi.js"></script>
+<script src="js/swell.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/musicui.js"></script>
 <script src="js/licencas.js"></script>

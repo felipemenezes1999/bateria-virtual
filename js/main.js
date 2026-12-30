@@ -15,16 +15,17 @@
     const out = { ...base, ...s, pieces: s.pieces.filter(ok).map(p => ({ vol: 1, pan: 0, tune: 0, ...p })) };
     if (s.keysV === 3) { for (const p of out.pieces) p.keys = p.keys.filter(k => k !== 'Space'); out.keysV = BV.KEYS_V; }   // só o Espaço mudou de função: as demais teclas ficam como o usuário deixou
     else if (s.keysV !== BV.KEYS_V) {                             // estado salvo com o mapa antigo: adota as teclas novas e mantém o resto (posições, mixer, peças)
-      const def = new Map(BV.defaultPieces().map(p => [p.id, p.keys])), busy = new Set([...def.values()].flat()); out.accentKeys = base.accentKeys; out.ghostKeys = base.ghostKeys; out.chokeKeys = base.chokeKeys; out.keysV = BV.KEYS_V;
+      const def = new Map(BV.defaultPieces().map(p => [p.id, p.keys])), busy = new Set([...def.values()].flat()); out.accentKeys = base.accentKeys; out.ghostKeys = base.ghostKeys; for (const k of ['chokeKeys', 'swellKeys', 'swellRideKeys']) out[k] = base[k]; out.keysV = BV.KEYS_V;
       for (const p of out.pieces) p.keys = def.has(p.id) ? [...def.get(p.id)] : p.keys.filter(k => !busy.has(k) && !base.ghostKeys.includes(k));
-      const used = new Set([...busy, ...out.accentKeys, ...out.ghostKeys, ...out.chokeKeys, ...out.pieces.flatMap(p => p.keys)]); for (const p of out.pieces) if (!def.has(p.id) && !p.keys.length) { const k = BV.freeKey(used); if (k) { p.keys = [k]; used.add(k); } }   // peça adicionada que perdeu a tecla ganha outra
+      const used = new Set([...busy, ...out.accentKeys, ...out.ghostKeys, ...Object.keys(BV.MODS).flatMap(k => out[k]), ...out.pieces.flatMap(p => p.keys)]); for (const p of out.pieces) if (!def.has(p.id) && !p.keys.length) { const k = BV.freeKey(used); if (k) { p.keys = [k]; used.add(k); } }   // peça adicionada que perdeu a tecla ganha outra
     }
     if (s.layoutV !== BV.LAYOUT_V) {                         // palco antigo: as peças originais vão para o lugar que têm em cada kit; as adicionadas ficam onde estavam
       const own = new Set(BV.defaultPieces().map(p => p.id)); for (const p of out.pieces) { if (own.has(p.id)) for (const k of ['x', 'y', 'px', 'py']) delete p[k]; delete p.d; delete p.pd; } out.layoutV = BV.LAYOUT_V; out.dockOpen = base.dockOpen;
     }
     out.groups = { ...base.groups, ...(s.groups || {}) }; for (const k in out.groups) if (!Number.isFinite(out.groups[k])) out.groups[k] = 1;
     if (!BV.KITS[out.kit]) out.kit = base.kit; if (!BV.METERS[out.meter]) out.meter = base.meter; out.bpm = BV.clamp(+out.bpm || 100, 30, 280); if (!BV.INTENSITY[out.intensity]) out.intensity = base.intensity;
-    const num = (o, ks, d) => { for (const k of ks) if (!Number.isFinite(o[k])) o[k] = d[k]; }; if (!out.songs || typeof out.songs !== 'object') out.songs = {}; for (const k of ['accentKeys', 'ghostKeys', 'chokeKeys']) if (!Array.isArray(out[k])) out[k] = base[k]; num(out, ['drumVol', 'musicVol', 'metVol', 'master', 'offset', 'sub'], base); if (!Number.isFinite(out.room)) out.room = base.room; for (const p of out.pieces) { num(p, ['vol', 'pan', 'tune'], { vol: 1, pan: 0, tune: 0 }); for (const k of ['x', 'y', 'px', 'py', 'size', 'psize']) if (p[k] != null && !Number.isFinite(p[k])) delete p[k]; if (p.src.startsWith('extras:') || !BV.defaultPieces().some(q => q.id === p.id)) { p.x ??= 800; p.y ??= 450; p.px ??= 450; p.py ??= 600; } }
+    const num = (o, ks, d) => { for (const k of ks) if (!Number.isFinite(o[k])) o[k] = d[k]; }; if (!out.songs || typeof out.songs !== 'object') out.songs = {}; for (const k in BV.MODS) if (!Array.isArray(s[k])) out[k] = base[k].filter(c => !out.pieces.some(p => p.keys.includes(c)) && !Object.keys(BV.MODS).some(m => m !== k && Array.isArray(s[m]) && s[m].includes(c)));   // função nova não toma tecla que o usuário já usa
+    num(out, ['swellSec', 'drumVol', 'musicVol', 'metVol', 'master', 'offset', 'sub'], base); if (!Number.isFinite(out.room)) out.room = base.room; for (const p of out.pieces) { num(p, ['vol', 'pan', 'tune'], { vol: 1, pan: 0, tune: 0 }); for (const k of ['x', 'y', 'px', 'py', 'size', 'psize']) if (p[k] != null && !Number.isFinite(p[k])) delete p[k]; if (p.src.startsWith('extras:') || !BV.defaultPieces().some(q => q.id === p.id)) { p.x ??= 800; p.y ??= 450; p.px ??= 450; p.py ??= 600; } }
     return out;
   }
   let saveT; const persist = () => { clearTimeout(saveT); saveT = setTimeout(flush, 250); };
@@ -56,16 +57,16 @@
     const res = BV.resolve(inst.src, st.kit), pack = o.pack || res.pack, piece = o.piece || res.piece;
     /* mantém entre dois toques rápidos o intervalo em que foram apertados, mesmo se a tela travar e eles chegarem juntos */
     let when = o.when; if (user && o.stamp) { const l = last.get(inst.id), gap = l ? (o.stamp - l.stamp) / 1000 : 9, now = E.ctx.currentTime; if (gap > 0 && gap < .2) when = Math.max(now, Math.min(l.at + gap, now + .012), l.at + Math.min(gap, .035)); last.set(inst.id, { stamp: o.stamp, at: Math.max(when || 0, now) }); }
-    const played = E.play(piece, v, pack, E.strip(inst.id).inp, { when, pick: o.pick, det: o.det, id: inst.id, tag: origin, gain: o.gain, tune: inst.tune });
-    const heard = user ? E.heardTime(o.stamp || 0) : 0;
-    BV.stage.animate(inst, v, Math.max(0, o.delay || 0), origin === 'guide');
-    BV.emit('hit', { id: inst.id, piece, pack, v, origin, played, heard, gain: o.gain });
+    const played = E.play(piece, v, pack, E.strip(inst.id).inp, { when, pick: o.pick, det: o.det, roll: o.roll, id: inst.id, tag: origin, gain: o.gain, tune: inst.tune });
+    const heard = user ? E.heardTime(o.stamp || 0) + (o.when ? Math.max(0, o.when - E.ctx.currentTime) : 0) : 0;
+    BV.stage.animate(inst, o.roll ? v * .45 : v, Math.max(0, o.delay || 0), origin === 'guide');
+    BV.emit('hit', { id: inst.id, piece, pack, v, origin, played, heard, gain: o.gain, roll: !!o.roll });
     return played;
   };
 
   /** Abafa (choke) os pratos que o usuário tocou, ou os da gravação em reprodução. */
   BV.choke = ({ origin = 'user', stamp = 0, when = 0, delay = 0 } = {}) => {
-    if (!E.ctx) return; const r = E.choke(origin, when); if (!r.ids.size) return; BV.stage.still(r.ids, Math.max(0, delay));
+    if (!E.ctx) return; if (origin === 'user') BV.swell.stop(); const r = E.choke(origin, when); if (!r.ids.size) return; BV.stage.still(r.ids, Math.max(0, delay));
     BV.emit('choke', { origin, played: { start: r.when }, heard: origin === 'user' ? E.heardTime(stamp) : 0 });
   };
 
@@ -79,14 +80,17 @@
     // Espaço abafa os pratos: nos interruptores, quem navega por teclado usa Enter
     if (e.code === 'Enter' && e.target.matches && e.target.matches('input.sw')) { e.preventDefault(); if (!e.repeat) e.target.click(); return; }
     held.add(e.code);
+    if (e.code === 'Escape') BV.swell.stop();
     if (e.code === 'Escape') { if (BV.stage.edit) BV.setEdit(false); else { BV.practice.stop(); BV.metronome.stop(); BV.music.pause(); if (BV.recorder.state === 'play') BV.recorder.pausePlay(); E.stop({ tau: .05 }); } return; }
     if (BV.state.chokeKeys.includes(e.code)) { e.preventDefault(); if (!e.repeat) BV.choke({ stamp: e.timeStamp }); return; }
+    const sw = swellOf(e.code); if (sw && !(e.code === 'Enter' && e.target.closest && e.target.closest('button,a,input,select,summary,[role=slider]'))) { e.preventDefault(); if (!e.repeat) BV.swell.start(sw); return; }   // com foco num botão, Enter continua sendo do botão
     const hits = BV.state.pieces.filter(p => p.keys.includes(e.code)); if (!hits.length) return;
     e.preventDefault(); if (e.repeat) return;
     const v = BV.baseVelocity(); for (const p of hits) BV.hit(p, v, { stamp: e.timeStamp });
   }, true);
-  addEventListener('keyup', e => { held.delete(e.code); if (BV.creditsOpen()) return; if (!typing(e.target) && BV.state && (BV.state.chokeKeys.includes(e.code) || BV.state.pieces.some(p => p.keys.includes(e.code)))) e.preventDefault(); }, true);
-  addEventListener('blur', () => held.clear());
+  const swellOf = c => (BV.state.swellKeys.includes(c) ? 'crash' : BV.state.swellRideKeys.includes(c) ? 'ride' : null);
+  addEventListener('keyup', e => { held.delete(e.code); if (BV.state && swellOf(e.code)) BV.swell.stop(swellOf(e.code)); if (BV.creditsOpen()) return; if (!typing(e.target) && BV.state && (BV.state.chokeKeys.includes(e.code) || BV.state.pieces.some(p => p.keys.includes(e.code)))) e.preventDefault(); }, true);
+  addEventListener('blur', () => { held.clear(); BV.swell.stop(); });
   // depois de usar um controle com o mouse, devolve o foco ao palco para as teclas voltarem a tocar
   addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.target.blur(); });
   addEventListener('click', e => { const b = e.target.closest('button'); if (b && e.detail > 0) b.blur(); });
@@ -106,7 +110,7 @@
   BV.preview = async src => { const { pack, piece } = BV.resolve(src, BV.state.kit); await E.resume(); try { await E.load(pack); } catch (e) { return BV.toast(e.message); } E.play(piece, .9, pack, E.strip('preview').inp, { id: 'preview', tag: 'user' }); };
   BV.addPiece = async (src, name) => {
     const { pack } = BV.resolve(src, BV.state.kit); try { await E.load(pack); } catch (e) { return BV.toast(e.message); }
-    const st = BV.state, piece = src.split(':')[1], used = new Set([...st.pieces.flatMap(p => p.keys), ...st.accentKeys, ...st.ghostKeys, ...st.chokeKeys]), home = st.pieces.some(p => p.id === piece) ? null : BV.defaultPieces().find(q => q.src === src && q.id === piece && (!q.on || st.pieces.some(p => p.id === q.on))), key = (home ? home.keys : []).find(k => !used.has(k)) || BV.freeKey(used);
+    const st = BV.state, piece = src.split(':')[1], used = new Set([...st.pieces.flatMap(p => p.keys), ...st.accentKeys, ...Object.keys(BV.MODS).flatMap(k => st[k])]), home = st.pieces.some(p => p.id === piece) ? null : BV.defaultPieces().find(q => q.src === src && q.id === piece && (!q.on || st.pieces.some(p => p.id === q.on))), key = (home ? home.keys : []).find(k => !used.has(k)) || BV.freeKey(used);
     let n = 2, id = piece; while (st.pieces.some(p => p.id === id)) id = piece + '_' + n++;
     const free = (port) => { const me = BV.stage.place({ src, x: 0, y: 0, px: 0, py: 0 }, port).shape, half = s => s.ry + s.h / 2 + 14, on = st.pieces.filter(p => !p.on).map(p => BV.stage.place(p, port)), S = port ? BV.STAGE.port : BV.STAGE.land; let best = null; for (let y = 90; y < S.h - 260; y += 40) for (let x = 90; x < S.w - 90; x += 40) { let m = 1e9; for (const p of on) m = Math.min(m, 100 * Math.hypot((p.x - x) / (p.shape.rx + me.rx), (p.y + p.shape.h / 2 - y - me.h / 2) / (half(p.shape) + half(me)))); m = Math.min(m, 115) - Math.abs(x - S.w / 2) * .004; if (!best || m > best.m) best = { x, y, m }; } return best; };
     const a = free(false), b = free(true), same = st.pieces.filter(p => p.label.startsWith(name)).length;
@@ -141,6 +145,7 @@
     $('#kits').append(...BV.KIT_IDS.map(k => el('button', { role: 'radio', 'data-k': k, 'aria-label': 'Kit ' + BV.KITS[k].name, title: BV.KITS[k].desc, onclick: () => BV.setKit(k) }, el('i', { style: `background:linear-gradient(135deg,${BV.KITS[k].art.shell[2]},${BV.KITS[k].art.shell[1]} 55%,${BV.KITS[k].art.shell[0]})` }), el('span', {}, el('b', { text: BV.KITS[k].short }), el('small', { text: BV.KITS[k].desc }))))); kitUI(); BV.ui.init();
     $('#force').append(...[['leve', 'Leve', 8], ['medio', 'Médio', 13], ['forte', 'Forte', 19]].map(([k, t, h]) => el('button', { role: 'radio', 'data-k': k, onclick: () => BV.set({ intensity: k }) }, el('u', { style: `height:${h}px` }), t)));
     const slider = (id, key) => { const r = $(id), f = () => r.style.setProperty('--p', r.value / r.max * 100 + '%'); r.value = s[key]; f(); r.addEventListener('input', () => { f(); BV.set({ [key]: +r.value }); }); }; slider('#master', 'master'); slider('#mvol', 'metVol');
+    for (const b of $$('#tech [data-sw]')) { b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); BV.swell.start(b.dataset.sw); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => BV.swell.stop(b.dataset.sw)); b.addEventListener('contextmenu', e => e.preventDefault()); }
     $('#choke').addEventListener('pointerdown', e => { e.preventDefault(); BV.choke({ stamp: e.timeStamp }); }); $('#choke').addEventListener('click', e => { if (!e.detail) BV.choke(); });
     $('#mplay').append(BV.icon('met')); $('#rec').append(BV.icon('rec')); $('#full').append(BV.icon('full'));
     $('#mplay').onclick = () => { BV.practice.stop(); BV.metronome.toggle(); }; BV.on('metronome', on => { $('#mplay').setAttribute('aria-pressed', on); if (!on) $$('#leds i').forEach(i => i.classList.remove('on')); });

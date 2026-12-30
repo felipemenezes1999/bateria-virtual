@@ -24,6 +24,8 @@ Peças adicionadas ao palco recebem os números, a partir do 1.
 
 **Espaço** abafa os pratos (choke): corta o som de todos os pratos e do chimbal aberto que você acabou de tocar. No toque, use o botão *Abafar pratos*. A tecla pode ser trocada em Ajustes, e o abafar também entra na gravação e no WAV.
 
+**Crescendo (swell)**: segure **Enter** para o rulo no crash, ou **Backspace** na condução. Começa quase inaudível e ganha força e velocidade, sem ritmo marcado; solte para deixar soar ou use Espaço para cortar. No toque, segure *Crescer crash* ou *Crescer condução*. As teclas e o tempo até o máximo (4 s) ficam em Ajustes. Entra na gravação e no WAV.
+
 **Volume da bateria**: botão giratório *Bateria*, no palco e no Mixer, ou o controle na aba Músicas. Vai até +12 dB e não altera a música nem o metrônomo. O *Volume* do topo continua valendo para bateria e música juntas.
 
 **Shift** segurado toca forte, **vírgula** segurada toca leve, **Esc** para tudo. O resto do tempo vale o seletor Leve/Médio/Forte.
@@ -52,6 +54,7 @@ js/music.js       músicas: pasta, arquivos guardados, velocidade, repetição
 js/musicui.js     aba Músicas e tocador compacto
 js/credits.js     tela Licenças e créditos (texto em js/licencas.js, gerado de LICENCAS.md)
 js/recorder.js    gravação, reprodução e WAV
+js/swell.js       crescendo no prato
 js/midi.js        bateria eletrônica/controlador MIDI
 js/ui.js          botões giratórios e disposição dos painéis de vidro
 js/panels.js      painéis (praticar, mixer, peças, gravador, ajustes)

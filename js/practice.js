@@ -63,6 +63,7 @@
 
   /** Avalia um golpe do usuário. */
   BV.on('hit', h => {
+    if (h.roll) return;                                      // crescendo é efeito livre: não entra na avaliação
     if (!P.on || h.origin !== 'user') return; let lane = laneOf(h.piece); const foot = h.piece === 'hhc' && par.lanes.includes('hhp');   // no toque e no mouse não há pedal: o chimbal fechado vale por ele
     if (P.mode === 'passo') {
       if (!want) return; if (foot && !want.has(lane) && want.has('hhp')) lane = 'hhp';
