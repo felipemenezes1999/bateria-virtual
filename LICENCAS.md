@@ -23,7 +23,7 @@ das caudas com fade, ajuste de afinação em algumas peças e conversão para MP
 ## O que isso significa na prática
 - Tocar, gravar e publicar **música** feita com o simulador: livre, inclusive com as amostras da AVL.
 - **Exceção, kit Metal:** desde 2021 os autores do MuldjordKit exigem crédito nos créditos do álbum ou da música: "Drum samples provided by DrumGizmo.org". Vale também para peças do Metal levadas a outro kit.
-- Redistribuir o simulador: mantenha este arquivo. O arquivo único `dist/bateria-virtual.html` já leva este texto dentro dele (Ajustes, Texto completo das licenças). As amostras derivadas do AVL-Drumkits continuam sob CC BY-SA 3.0.
+- Redistribuir o simulador: mantenha este arquivo. O arquivo único `dist/bateria-virtual.html` já leva este texto dentro dele (tela Licenças e créditos). As amostras derivadas do AVL-Drumkits continuam sob CC BY-SA 3.0.
 
 ## Aviso original do AVL-Drumkits (mantido a pedido do autor)
 > AVL-Drumkits. Created by: Glen MacArthur 2015. Website: http://www.bandshed.net/avldrumkits/

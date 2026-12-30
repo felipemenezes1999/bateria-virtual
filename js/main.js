@@ -71,8 +71,8 @@
   const typing = t => t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|number)$/.test(t.type)));
   addEventListener('keydown', e => {
     if (BV.capture) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) BV.capture(e.code); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || !e.code) return;
-    const intro = $('#intro'); if (intro && !intro.classList.contains('bye')) { if (!$('#go').disabled && e.code !== 'Tab') { e.preventDefault(); if (!e.repeat) $('#go').click(); } return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || !e.code || BV.creditsOpen()) return;
+    const intro = $('#intro'); if (intro && !intro.classList.contains('bye')) { if (!$('#go').disabled && e.code !== 'Tab' && e.target.id !== 'lic') { e.preventDefault(); if (!e.repeat) $('#go').click(); } return; }
     if (typing(e.target)) { if (e.code === 'Enter' || e.code === 'Escape') e.target.blur(); return; }
     // Espaço abafa os pratos: nos interruptores, quem navega por teclado usa Enter
     if (e.code === 'Enter' && e.target.matches && e.target.matches('input.sw')) { e.preventDefault(); if (!e.repeat) e.target.click(); return; }
@@ -83,7 +83,7 @@
     e.preventDefault(); if (e.repeat) return;
     const v = BV.baseVelocity(); for (const p of hits) BV.hit(p, v, { stamp: e.timeStamp });
   }, true);
-  addEventListener('keyup', e => { held.delete(e.code); if (!typing(e.target) && BV.state && (BV.state.chokeKeys.includes(e.code) || BV.state.pieces.some(p => p.keys.includes(e.code)))) e.preventDefault(); }, true);
+  addEventListener('keyup', e => { held.delete(e.code); if (BV.creditsOpen()) return; if (!typing(e.target) && BV.state && (BV.state.chokeKeys.includes(e.code) || BV.state.pieces.some(p => p.keys.includes(e.code)))) e.preventDefault(); }, true);
   addEventListener('blur', () => held.clear());
   // depois de usar um controle com o mouse, devolve o foco ao palco para as teclas voltarem a tocar
   addEventListener('change', e => { if (e.target.tagName === 'SELECT') e.target.blur(); });

@@ -50,6 +50,7 @@ js/rhythms.js     ritmos (texto simples, fácil de editar)
 js/practice.js    modo de aprendizagem e avaliação
 js/music.js       músicas: pasta, arquivos guardados, velocidade, repetição
 js/musicui.js     aba Músicas e tocador compacto
+js/credits.js     tela Licenças e créditos (texto em js/licencas.js, gerado de LICENCAS.md)
 js/recorder.js    gravação, reprodução e WAV
 js/midi.js        bateria eletrônica/controlador MIDI
 js/ui.js          botões giratórios e disposição dos painéis de vidro
@@ -85,4 +86,16 @@ tests/            unit.mjs (dados), e2e.js (navegador real, mede áudio), music.
 - As peças são imagens fixas de um modelo 3D: não dá para girar a câmera. Uma peça movida leva a própria imagem e a ferragem estica até o chão, mas sombras e reflexos continuam os do lugar original.
 - As gravações ficam no armazenamento local do navegador: exporte o WAV do que quiser guardar.
 
-Licenças das amostras: [LICENCAS.md](LICENCAS.md).
+## Licenças e créditos
+As amostras e as fontes são de terceiros, com licenças livres. A lista completa está em [LICENCAS.md](LICENCAS.md) e, no simulador, no botão **Licenças e créditos** (tela de abertura e aba Ajustes).
+
+| Biblioteca | Autor | Licença |
+|---|---|---|
+| AVL-Drumkits 1.1 | Glen MacArthur | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| MuldjordKit (kit Metal) | Lars Muldjord, "Drum samples provided by DrumGizmo.org" | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Unruly, Big Rusty e Swirly Drums | Karoryfer Samples | CC0 1.0 |
+| Virtuosity Drums / VSCO 2 Pro | sfzinstruments | CC0 1.0 |
+| uzu-drumkit | Mot4i, Switch Angel e Ludens | Unlicense |
+| Fontes Barlow | The Barlow Project Authors | [OFL 1.1](fonts/OFL-Barlow.txt) |
+
+As amostras foram modificadas (veja o que mudou em LICENCAS.md).

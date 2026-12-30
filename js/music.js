@@ -6,7 +6,8 @@
   const M = BV.music = { list: [], cur: null, playing: false, busy: '', pos: 0, dir: null, dirState: 'none', peaks: null, dur: 0 };
   const EXT = /\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i, MAX_MIN = 20, E = BV.engine, change = () => BV.emit('music');
   const folder = [], saved = [];
-  M.canFolder = typeof window.showDirectoryPicker === 'function';
+  M.framed = (() => { try { return window.top !== window && !window.top.document; } catch { return true; } })();   // dentro de outra página (visualização no Claude), o navegador bloqueia a escolha de pasta
+  M.canFolder = typeof window.showDirectoryPicker === 'function' && !M.framed;
 
   /* ---------- armazenamento ---------- */
   let dbp = null;

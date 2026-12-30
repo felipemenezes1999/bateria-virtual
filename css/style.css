@@ -224,6 +224,12 @@ kbd{font:600 14px/1 var(--cond);padding:5px 7px 6px;min-width:26px;text-align:ce
 .card .hint{font-size:14px;color:var(--dim)}
 .load{height:6px;border-radius:3px;background:#2a272c;overflow:hidden}
 .load i{display:block;height:100%;width:0;background:var(--on);transition:width .1s}
+#lic{justify-self:center;min-height:44px;padding:0 12px;border:0;background:none;color:var(--dim);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+#credits{width:min(720px,calc(100vw - 24px));max-height:min(86dvh,820px);margin:auto;padding:0;border:1px solid #ffffff24;border-radius:12px;background:var(--s1);color:var(--ink);overflow:hidden}
+#credits[open]{display:flex;flex-direction:column}#credits::backdrop{background:#000a}
+#credits header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}#credits h2{font:700 24px/1.1 var(--cond)}
+#credits .txt{overflow:auto;padding:16px 18px 24px;display:grid;gap:12px;line-height:1.5;overflow-wrap:anywhere}#credits h3{margin:12px 0 0}#credits a{color:var(--on)}#credits ul{margin:0;padding-left:20px;display:grid;gap:6px}
+#credits .lib{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:3px}#credits blockquote{margin:0;padding:12px 14px;background:var(--s2);border-radius:var(--r);font-size:14px}#credits pre{white-space:pre-wrap;font:12px/1.5 monospace}#credits summary{cursor:pointer;min-height:44px;align-content:center}
 #go{min-height:52px;font-size:18px}
 
 #kits button span{display:block;text-align:left}#kits button b{font-weight:600;display:block}#kits button small{display:none}

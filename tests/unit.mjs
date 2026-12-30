@@ -19,5 +19,5 @@ img.push('extras-land.webp'); for (const k of ['pad', 'bell', 'ring', 'block', '
 const emb = JSON.parse(readFileSync(root + 'dist/bateria-virtual.html', 'utf8').match(/id="imgs">([^<]+)</)[1]); for (const f of img) assert.ok(readFileSync(root + 'img/' + f).toString('base64') === emb[f], 'dist com imagem antiga ou ausente: ' + f);
 // o arquivo único precisa conter o código atual
 const dist = readFileSync(root + 'dist/bateria-virtual.html', 'utf8'); for (const f of readFileSync(root + 'index.html', 'utf8').match(/js\/\w+\.js/g)) assert.ok(dist.includes(readFileSync(root + f, 'utf8')), `dist desatualizado (${f}): rode node tools/build_single.mjs`);
-assert.ok(dist.includes('DrumGizmo.org') && dist.includes('id="licencas"')); assert.ok(!/(?:src|href)="(?!data:|#)[^"]+"/.test(dist.replace(/<script[\s\S]*?<\/script>/g, '')), 'dist com referência externa');
+vm.runInContext(readFileSync(root + 'js/licencas.js', 'utf8'), ctx); assert.equal(ctx.BV.LICENCAS.md, readFileSync(root + 'LICENCAS.md', 'utf8'), 'licencas.js desatualizado'); assert.ok(dist.includes('DrumGizmo.org')); assert.ok(!/(?:src|href)="(?!data:|#)[^"]+"/.test(dist.replace(/<script[\s\S]*?<\/script>/g, '')), 'dist com referência externa');
 console.log(`ok: ${BV.RHYTHMS.length} ritmos, ${n} linhas, ${seen.size} amostras únicas em ${BV.KIT_IDS.length} kits`);
