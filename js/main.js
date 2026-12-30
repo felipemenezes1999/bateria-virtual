@@ -46,7 +46,7 @@
   }
 
   /* ---------- toque ---------- */
-  const held = new Set();
+  const held = new Set(), last = new Map();
   BV.baseVelocity = () => { const s = BV.state; return s.accentKeys.some(k => held.has(k)) ? BV.INTENSITY.forte : s.ghostKeys.some(k => held.has(k)) ? BV.INTENSITY.leve : BV.INTENSITY[s.intensity]; };
   /** Ponto único por onde passam todos os golpes: usuário, guia e reprodução. Som primeiro; tela e registros depois. */
   BV.hit = (inst, v, o = {}) => {
@@ -54,7 +54,9 @@
     if (user) { v = BV.clamp(v * (.96 + Math.random() * .08), .05, 1); if (E.ctx.state !== 'running') E.resume(); }
     if (o.piece && user) { const a = st.pieces.find(p => p.on === inst.id && p.src.endsWith(':' + o.piece)); if (a) inst = a; }
     const res = BV.resolve(inst.src, st.kit), pack = o.pack || res.pack, piece = o.piece || res.piece;
-    const played = E.play(piece, v, pack, E.strip(inst.id).inp, { when: o.when, pick: o.pick, det: o.det, id: inst.id, tag: origin, gain: o.gain, tune: inst.tune });
+    /* mantém entre dois toques rápidos o intervalo em que foram apertados, mesmo se a tela travar e eles chegarem juntos */
+    let when = o.when; if (user && o.stamp) { const l = last.get(inst.id), gap = l ? (o.stamp - l.stamp) / 1000 : 9, now = E.ctx.currentTime; if (gap > 0 && gap < .2) when = Math.max(now, Math.min(l.at + gap, now + .012), l.at + Math.min(gap, .035)); last.set(inst.id, { stamp: o.stamp, at: Math.max(when || 0, now) }); }
+    const played = E.play(piece, v, pack, E.strip(inst.id).inp, { when, pick: o.pick, det: o.det, id: inst.id, tag: origin, gain: o.gain, tune: inst.tune });
     const heard = user ? E.heardTime(o.stamp || 0) : 0;
     BV.stage.animate(inst, v, Math.max(0, o.delay || 0), origin === 'guide');
     BV.emit('hit', { id: inst.id, piece, pack, v, origin, played, heard, gain: o.gain });

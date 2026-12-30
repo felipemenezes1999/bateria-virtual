@@ -1,5 +1,5 @@
 /* Uso offline quando hospedado em http(s): guarda tudo após a primeira visita. */
-const V = 'bateria-v6';
+const V = 'bateria-v7';
 const KITS = ['classico', 'rock', 'jazz', 'eletronico', 'metal', 'extras'].map(k => `samples/${k}.js`);
 const IMGS = ['extras-land', ...KITS.slice(0, 5).flatMap(k => ['land', 'port'].flatMap(o => [`${k.slice(8, -3)}-${o}`, `${k.slice(8, -3)}-${o}-room`]))].map(f => `img/${f}.webp`);
 const SHELL = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg',
