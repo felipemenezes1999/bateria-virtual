@@ -293,3 +293,5 @@ kbd{font:600 14px/1 var(--cond);padding:5px 7px 6px;min-width:26px;text-align:ce
 @media (max-height:520px) and (orientation:landscape){#mini{position:absolute;z-index:6;left:8px;bottom:58px;width:260px;border-radius:8px}}
 @media (max-height:520px) and (max-width:760px) and (orientation:landscape){#tap{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.piece .logo{position:absolute;opacity:.8;pointer-events:none;mix-blend-mode:multiply}

@@ -35,3 +35,7 @@ Barlow e Barlow Semi Condensed, The Barlow Project Authors, SIL Open Font Licens
 
 ## Imagens
 Os kits, cenários e logotipos do palco são originais deste projeto, modelados e renderizados por `tools/render`. Nenhuma foto, marca ou imagem de terceiros foi usada.
+
+## Marca nos pratos
+
+O logo Zildjian desenhado nos pratos é marca registrada da Avedis Zildjian Company. Aparece só como ilustração: este projeto não tem vínculo, patrocínio nem aprovação da empresa, e os sons não são necessariamente de pratos dela.

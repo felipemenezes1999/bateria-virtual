@@ -78,6 +78,7 @@ tests/            unit.mjs (dados), e2e.js (navegador real, mede áudio), music.
 - Muitos teclados registram poucas teclas ao mesmo tempo (limite do hardware). Se uma combinação falhar, mude uma das teclas.
 - Para repetir a mesma tecla, ela precisa subir por completo entre um toque e outro; senão o teclado não envia o segundo. Em viradas rápidas, alterne as teclas repetidas (V e B, C, N e M, J, K e L). No Windows, deixe as *Teclas de filtragem* desligadas: elas ignoram toques rápidos.
 - O kit eletrônico tem uma gravação por peça; a força muda volume e brilho, não a amostra.
+- **Logo nos pratos:** `img/logo-prato.webp`, aplicado por `logo()` em `js/stage.js`. Marca de terceiros: veja LICENCAS.md.
 - **Trocar o som de uma peça:** `tools/patch_piece.py` recorta as batidas de um áudio e substitui só aquela peça.
 - Peças que a biblioteca original não tem vêm de outra: splash dos kits rock e metal, china do clássico, aro e chimbal no pé do metal, splash e china do jazz. No jazz, tom 1, 2 e 3 são os dois tambores do kit em outras afinações.
 - As amostras são MP3 VBR de alta qualidade, não PCM sem perda, para o conjunto caber em cerca de 30 MB.

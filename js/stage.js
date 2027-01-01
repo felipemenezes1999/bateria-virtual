@@ -3,7 +3,7 @@
   'use strict';
   const S = BV.stage = { port: false, scale: 1, edit: false, selected: null };
   let root, layer, back, fill, nodes = new Map(), ox = 0, oy = 0, raf = 0, cache = new Map(), roomKey = '';
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'), FLOOR = { land: 790, port: 930 };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), LOGO = .417, FLOOR = { land: 790, port: 930 };
 
   /** Posição e tamanho efetivos: o que a pessoa ajustou ou, sem ajuste, o lugar da peça no kit e na orientação atuais. */
   S.place = (p, port = S.port, kit = BV.state.kit) => {
@@ -53,8 +53,8 @@
       const n = BV.el('div', { class: 'piece k-' + shape.kind, 'data-id': p.id, role: 'img', 'aria-label': p.label + (p.keys.length ? ', tecla ' + p.keys.map(BV.keyName).join(' ou ') : '') });
       n.style.cssText = `left:${ox + (p.x - ax) * sc}px;top:${oy + (p.y - ay) * sc}px;width:${pw * sc}px;height:${ph * sc}px`;
       const body = BV.el('div', { class: 'body', style: `transform-origin:${ax * sc}px ${ay * sc}px` }), mk = dx => { const e = BV.el('div', { class: 'glow' }); e.style.cssText = `left:${(ax - shape.rx + dx) * sc}px;top:${(ay - shape.ry) * sc}px;width:${shape.rx * 2 * sc}px;height:${shape.ry * 2 * sc}px;rotate:${shape.tilt}rad`; return e; };
-      const glows = shape.tx ? [mk(0), mk(shape.tx)] : [mk(0)]; body.append(cut(p.id, s.file, part, k), ...glows); n.append(body);
-      const ky = ay + (shape.kind === 'kick' ? shape.ry * .74 : shape.cym ? shape.ry * .62 : shape.h ? shape.ry + shape.h * (shape.kind === 'tom' ? .5 : .42) : shape.ry * .6);
+      const glows = shape.tx ? [mk(0), mk(shape.tx)] : [mk(0)]; body.append(cut(p.id, s.file, part, k), ...logo(shape, ax, ay, sc, s.kit), ...glows); n.append(body);
+      const ky = ay + (shape.kind === 'kick' ? shape.ry * .74 : shape.cym ? shape.ry * 1.02 : shape.h ? shape.ry + shape.h * (shape.kind === 'tom' ? .5 : .42) : shape.ry * .6);
       const caps = [p, ...st.pieces.filter(q => q.on === p.id)].filter(q => q.keys.length);
       if (caps.length) n.append(BV.el('div', { class: 'caps', style: `left:${ax * sc}px;top:${ky * sc}px` }, ...caps.flatMap((q, i) => q.keys.slice(0, 4).map(k => BV.el('kbd', { class: i ? 'alt' : '', title: q.label, text: BV.keyName(k) })))));
       items.push({ z, n }); nodes.set(p.id, { n, body, glow: glows[0], glows, p, s: shape, z });
@@ -64,6 +64,13 @@
     root.classList.toggle('editing', S.edit); mark(); S.expect(expected);
     BV.emit('stagebuilt');
   };
+  /** Logo impresso no prato: deitado no plano da elipse, à esquerda da cúpula para as teclas não cobrirem. Os pratos de borracha do kit eletrônico ficam sem. */
+  function logo(shape, ax, ay, sc, kit) {
+    if (!shape.cym || kit === 'eletronico') return [];
+    const china = shape.kind === 'china', w = shape.rx * (china ? .6 : .78) * sc, h = w * LOGO, n = BV.el('img', { class: 'logo', alt: '', draggable: 'false', src: BV.art.url('logo-prato.webp') });
+    n.style.cssText = `left:${ax * sc - w / 2}px;top:${ay * sc - h / 2}px;width:${w}px;height:${h}px;transform:rotate(${shape.tilt || 0}rad) scaleY(${shape.ry / shape.rx}) rotate(50deg) translateY(${shape.rx * (china ? .5 : .64) * sc}px)`;
+    return [n];
+  }
   /** Ferragem da peça. Fora do lugar original, ela acompanha a peça e estica até o chão; tons fora do bumbo e congas ganham um tripé. */
   function stand(p, items, cut, z, lay) {
     let { s, k } = p, name = 's_' + s.name; if (s.kind === 'kick') return;
