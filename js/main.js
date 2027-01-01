@@ -5,7 +5,7 @@
   BV.CREDITS = {
     classico: 'AVL-Drumkits de Glen MacArthur (CC BY-SA 3.0); chimbal e china da Karoryfer (CC0).', rock: 'Big Rusty Drums, Karoryfer (CC0); splash do AVL-Drumkits (CC BY-SA 3.0).',
     jazz: 'Virtuosity Drums (CC0); splash e china da Swirly Drums, Karoryfer (CC0).', eletronico: 'uzu-drumkit (domínio público).',
-    metal: 'MuldjordKit (CC BY 4.0). Ao publicar música feita com ele, credite: “Drum samples provided by DrumGizmo.org”. Também: aro e chimbal no pé da Karoryfer (CC0); splash do AVL-Drumkits (CC BY-SA 3.0).', extras: 'Percussão: Virtuosity Drums / VSCO 2 Pro (CC0) e palmas do AVL-Drumkits (CC BY-SA 3.0).'
+    metal: 'MuldjordKit (CC BY 4.0). Ao publicar música feita com ele, credite: “Drum samples provided by DrumGizmo.org”. Chimbal aberto: áudio fornecido pelo responsável pelo projeto. Também: aro e chimbal no pé da Karoryfer (CC0); splash do AVL-Drumkits (CC BY-SA 3.0).', extras: 'Percussão: Virtuosity Drums / VSCO 2 Pro (CC0) e palmas do AVL-Drumkits (CC BY-SA 3.0).'
   };
 
   /* ---------- estado ---------- */

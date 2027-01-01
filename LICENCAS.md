@@ -1,7 +1,7 @@
 # Origem e licença das amostras
 
 Todas as peças acústicas são gravações reais. O kit eletrônico usa gravações de sons analógicos/modulares processados.
-Só entraram bibliotecas com licença livre declarada no repositório de origem.
+As bibliotecas têm licença livre declarada no repositório de origem. A exceção é o chimbal aberto do Metal, indicado na tabela.
 
 | Onde é usada | Biblioteca e autor | Licença | Origem |
 |---|---|---|---|
@@ -10,7 +10,8 @@ Só entraram bibliotecas com licença livre declarada no repositório de origem.
 | Kit rock; china do clássico; aro e chimbal no pé do metal | **Big Rusty Drums**, Karoryfer Samples | CC0 1.0 | github.com/sfzinstruments/karoryfer.big-rusty-drums |
 | Kit jazz e percussão extra | **Virtuosity Drums** / VSCO 2 Pro | CC0 1.0 | github.com/sfzinstruments/virtuosity_drums |
 | Kit jazz: splash e china | **Swirly Drums**, Karoryfer Samples | CC0 1.0 | github.com/sfzinstruments/karoryfer.swirly-drums |
-| Kit metal | **MuldjordKit**, Lars Muldjord (versão FreePats) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | github.com/freepats/muldjordkit |
+| Kit metal, exceto as peças indicadas nas outras linhas | **MuldjordKit**, Lars Muldjord (versão FreePats) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | github.com/freepats/muldjordkit |
+| Kit metal: chimbal aberto | Áudio fornecido pelo responsável pelo projeto | Origem não informada; sem licença de reutilização declarada | arquivo próprio |
 | Kit eletrônico | **uzu-drumkit**, Mot4i, Switch Angel e Ludens | Unlicense (domínio público) | github.com/tidalcycles/uzu-drumkit |
 
 Crédito exigido pelos autores do MuldjordKit: **"Drum samples provided by DrumGizmo.org."**
